@@ -1,12 +1,48 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import path from 'node:path'
+import fs from 'node:fs'
 import { execFile } from 'node:child_process'
-import type { ApiResult, ShutdownPlan, ShutdownState } from './shared'
+import { SHUTDOWN_STATE_FILE_NAME, type ApiResult, type ShutdownPlan, type ShutdownState } from './shared'
 
 let mainWindow: BrowserWindow | null = null
 
 let prewaitTimer: NodeJS.Timeout | null = null
 let state: ShutdownState = { kind: 'idle' }
+
+function getStateFilePath(): string {
+  return path.join(app.getPath('userData'), SHUTDOWN_STATE_FILE_NAME)
+}
+
+// Durumu diske yazar (idle ise dosyayı temizler). Hatalar sessizce yutulur:
+// bu kalıcılık en iyi çaba ile çalışan, kritik olmayan bir yardımcıdır.
+function persistState(): void {
+  try {
+    if (state.kind === 'idle') {
+      fs.rmSync(getStateFilePath(), { force: true })
+    } else {
+      fs.writeFileSync(getStateFilePath(), JSON.stringify(state))
+    }
+  } catch {
+    // Diske yazılamazsa uygulama normal çalışmasına devam eder.
+  }
+}
+
+// Önceki oturumdan kalan durumu okur. Sadece OS seviyesinde hâlâ süren bir
+// "scheduled" shutdown /t zamanlayıcısı varsa ve hedef zaman henüz geçmemişse
+// geri yüklenir; "prewait" durumu OS'e hiç ulaşmadığı için kurtarılamaz.
+function restorePersistedState(): void {
+  try {
+    const raw = fs.readFileSync(getStateFilePath(), 'utf-8')
+    const loaded = JSON.parse(raw) as ShutdownState
+    if (loaded.kind === 'scheduled' && loaded.targetEpochMs > Date.now()) {
+      state = loaded
+      return
+    }
+  } catch {
+    // Dosya yoksa veya bozuksa kurtarılacak bir şey yoktur.
+  }
+  persistState()
+}
 
 function runShutdown(args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
@@ -50,6 +86,7 @@ async function scheduleShutdown(totalSeconds: number): Promise<ShutdownPlan> {
         targetEpochMs,
         totalSeconds: plan.totalSeconds,
       }
+      persistState()
       mainWindow?.webContents.send('shutdown:state', state)
     }, plan.preWaitSeconds * 1000)
   } else {
@@ -63,6 +100,7 @@ async function scheduleShutdown(totalSeconds: number): Promise<ShutdownPlan> {
     }
   }
 
+  persistState()
   return plan
 }
 
@@ -73,6 +111,7 @@ async function cancelShutdown(): Promise<void> {
   }
   await runShutdown(['/a'])
   state = { kind: 'idle' }
+  persistState()
 }
 
 function createWindow(): void {
@@ -115,6 +154,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  restorePersistedState()
   createWindow()
 
   app.on('activate', () => {
@@ -126,9 +166,17 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
 
+const MAX_SHUTDOWN_TOTAL_SECONDS = 24 * 60 * 60
+
 ipcMain.handle('shutdown:schedule', async (_evt, totalSeconds: number): Promise<ApiResult<ShutdownPlan>> => {
   try {
     if (process.platform !== 'win32') return { ok: false, error: 'Bu uygulama Windows için tasarlandı.' }
+    if (!Number.isInteger(totalSeconds)) {
+      return { ok: false, error: 'Süre tam sayı (saniye) olmalı.' }
+    }
+    if (totalSeconds > MAX_SHUTDOWN_TOTAL_SECONDS) {
+      return { ok: false, error: 'Süre 24 saati aşamaz.' }
+    }
     const plan = await scheduleShutdown(totalSeconds)
     mainWindow?.webContents.send('shutdown:state', state)
     return { ok: true, value: plan }

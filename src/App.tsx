@@ -275,7 +275,7 @@ export default function App() {
               <Typography variant="h6" component="h1" sx={{ fontWeight: 700, letterSpacing: -0.5, lineHeight: 1.1 }}>
                 Kapatika
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.75)', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 v1.0 • Geliştirici:
                 <Button
                   variant="text"
@@ -422,7 +422,7 @@ export default function App() {
               boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
             }}
           >
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 2.5, md: 3 } }}>
               <Stack spacing={3}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   <IconClock sx={{ color: '#38bdf8' }} />
@@ -455,7 +455,7 @@ export default function App() {
                   <DurationWheel value={wheel} onChange={handleWheelChange} />
 
                   <Box sx={{ flex: 1 }}>
-                    <Typography variant="subtitle2" component="p" sx={{ color: 'rgba(255,255,255,0.7)', mb: 1 }}>
+                    <Typography variant="subtitle2" component="p" sx={{ color: 'rgba(255,255,255,0.82)', mb: 1 }}>
                       Seçilen Süre:{' '}
                       <Box component="span" sx={{ color: '#38bdf8', fontWeight: 700, fontSize: 16 }}>
                         {wheelSeconds > 0 ? formatDuration(wheelSeconds) : 'Süre seçin'}
@@ -496,7 +496,7 @@ export default function App() {
                       sx={{
                         borderRadius: 2.5,
                         borderColor: 'rgba(255, 255, 255, 0.15)',
-                        color: 'rgba(255, 255, 255, 0.7)',
+                        color: 'rgba(255, 255, 255, 0.85)',
                       }}
                     >
                       İptal Et
@@ -508,7 +508,7 @@ export default function App() {
 
                 {/* Text Manual Entry Option */}
                 <Stack spacing={1.5}>
-                  <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.75)', fontWeight: 600 }}>
                     Alternatif Metin Girişi
                   </Typography>
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -566,7 +566,7 @@ export default function App() {
           >
             <CardContent sx={{ p: 2.5 }}>
               <Stack spacing={1}>
-                <Typography variant="subtitle2" component="p" sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: 12 }}>
+                <Typography variant="subtitle2" component="p" sx={{ color: 'rgba(255, 255, 255, 0.75)', fontSize: 12 }}>
                   Sistem Çıktısı (Komut Detayı)
                 </Typography>
                 <Box
@@ -581,7 +581,7 @@ export default function App() {
                     maxHeight: 120,
                     fontFamily: 'Consolas, Monaco, "Courier New", monospace',
                     fontSize: 12,
-                    color: 'rgba(255, 255, 255, 0.7)',
+                    color: 'rgba(255, 255, 255, 0.82)',
                   }}
                 >
                   {rawStatus || 'Henüz sistem çıktısı alınmadı. "Yenile" butonuna basarak güncelleyebilirsiniz.'}

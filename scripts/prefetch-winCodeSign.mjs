@@ -62,7 +62,15 @@ async function main() {
 
   for (const e of entries) {
     const rel = e.entryName.slice(prefix.length)
-    const outPath = path.join(outBase, rel)
+    const outPath = path.resolve(outBase, rel)
+    const relativeOutPath = path.relative(outBase, outPath)
+    if (
+      relativeOutPath === '..' ||
+      relativeOutPath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativeOutPath)
+    ) {
+      throw new Error(`Zip entry path escapes output directory: ${e.entryName}`)
+    }
     fs.mkdirSync(path.dirname(outPath), { recursive: true })
     fs.writeFileSync(outPath, e.getData())
   }

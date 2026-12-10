@@ -104,7 +104,7 @@ function WheelColumn({ label, values, value, onChange, pad2 }: WheelColumnProps)
 
   return (
     <Stack spacing={1} sx={{ minWidth: 110 }}>
-      <Typography variant="caption" sx={{ opacity: 0.7, letterSpacing: 0.4, fontWeight: 600 }}>
+      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.82)', letterSpacing: 0.4, fontWeight: 600 }}>
         {label}
       </Typography>
 
@@ -123,6 +123,7 @@ function WheelColumn({ label, values, value, onChange, pad2 }: WheelColumnProps)
           tabIndex={0}
           role="listbox"
           aria-label={label}
+          aria-activedescendant={`duration-wheel-${label}-${selectedText}`}
           onKeyDown={(e) => {
             const idx = clampIndex(values.indexOf(value), 0, values.length - 1)
             let nextIdx = idx
@@ -161,6 +162,7 @@ function WheelColumn({ label, values, value, onChange, pad2 }: WheelColumnProps)
             return (
               <Box
                 key={`${label}-${i}-${txt}`}
+                id={isSelected ? `duration-wheel-${label}-${txt}` : undefined}
                 role={isBlank ? undefined : 'option'}
                 aria-selected={isBlank ? undefined : isSelected}
                 aria-hidden={isBlank || undefined}
@@ -173,7 +175,7 @@ function WheelColumn({ label, values, value, onChange, pad2 }: WheelColumnProps)
                   fontVariantNumeric: 'tabular-nums',
                   fontSize: isSelected ? 20 : 16,
                   fontWeight: isSelected ? 700 : 400,
-                  color: isSelected ? '#38bdf8' : 'rgba(255,255,255,0.45)',
+                  color: isSelected ? '#38bdf8' : 'rgba(255,255,255,0.68)',
                   transition: 'all 150ms ease',
                   cursor: isBlank ? 'default' : 'pointer',
                   userSelect: 'none',
@@ -203,8 +205,8 @@ function WheelColumn({ label, values, value, onChange, pad2 }: WheelColumnProps)
             transform: 'translateY(-50%)',
             height: itemH,
             borderRadius: 2,
-            border: '1px solid rgba(56, 189, 248, 0.4)',
-            bgcolor: 'rgba(56, 189, 248, 0.08)',
+            border: '1px solid rgba(56, 189, 248, 0.55)',
+            bgcolor: 'rgba(56, 189, 248, 0.1)',
             boxShadow: '0 0 12px rgba(56, 189, 248, 0.15) inset',
           }}
         />
@@ -229,7 +231,7 @@ export function DurationWheel({ value, onChange, maxHours = 23 }: DurationWheelP
   const minutes = useMemo(() => Array.from({ length: 60 }, (_, i) => i), [])
 
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
+    <Stack direction="row" spacing={{ xs: 1.5, sm: 1.5, md: 2 }} sx={{ alignItems: 'flex-start' }}>
       <WheelColumn
         label="Saat"
         values={hours}

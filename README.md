@@ -26,63 +26,32 @@
 ## 💻 Sistem Gereksinimleri
 
 1. **Windows 10 veya Windows 11**
-2. **Node.js** (v18.0.0 veya üzeri): [Node.js İndir](https://nodejs.org/)
+2. **Node.js** (v24 veya üzeri): [Node.js İndir](https://nodejs.org/)
 3. **Git**: [Git İndir](https://git-scm.com/)
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 🚀 Kolay Kurulum
 
-### ⚡ Tek Satırda Kurulum ve Çalıştırma (Hızlı Başlangıç)
+Windows'ta PowerShell veya CMD açın ve projeyi indirip bağımlılıkları kurun:
 
-Terminalinizi (PowerShell / CMD) açıp aşağıdaki tek komutu yapıştırarak projeyi anında klonlayabilir, bağımlılıkları yükleyebilir ve uygulamayı çalıştırabilirsiniz:
-
-```bash
-git clone https://github.com/an1lbayram/Kapatika.git && cd Kapatika && npm install && npm run dev
-```
-
----
-
-### 📋 Adım Adım Kurulum (Hiç Bilmeyenler İçin)
-
-#### 1️⃣ Terminal / Komut Satırını Açın
-Windows Başlat menüsünden `PowerShell` veya `CMD` uygulamasını açın.
-
-#### 2️⃣ Repoyu Klonlayın
-Projeyi bilgisayarınıza indirmek için:
 ```bash
 git clone https://github.com/an1lbayram/Kapatika.git
-```
-
-#### 3️⃣ Proje Klasörüne Geçin
-```bash
 cd Kapatika
-```
-
-#### 4️⃣ Bağımlılıkları (Gerekli Paketleri) Yükleyin
-```bash
 npm install
 ```
 
-#### 5️⃣ Uygulamayı Geliştirici Modunda Başlatın
-```bash
-npm run dev
-```
-Vite geliştirme sunucusu başlayacak ve Electron masaüstü penceresi otomatik açılacaktır.
+`package.json` içindeki betikleri çalıştırmak için:
 
----
+| Betik | Komut | Açıklama |
+| --- | --- | --- |
+| Geliştirme | `npm run dev` | Uygulamayı geliştirici modunda başlatır. |
+| Derleme | `npm run build` | Uygulamanın dağıtım dosyalarını derler. |
+| Test | `npm run test` | Vitest testlerini çalıştırır. |
+| Lint | `npm run lint` | ESLint denetimini çalıştırır. |
+| Dağıtım | `npm run dist` | Windows kurulum ve taşınabilir paketlerini oluşturur. |
 
-## 📦 Kurulum Dosyası (.exe) Oluşturma (Build)
-
-Projeyi Windows yükleyicisi (`Setup.exe`) veya taşınabilir (`Portable.exe`) formatta derlemek için:
-
-```bash
-npm run dist
-```
-
-Oluşturulan dosyalar **`dist/`** klasörü altında yer alır:
-- `Kapatika Setup <sürüm>.exe` (NSIS Yükleyici)
-- `Kapatika <sürüm>.exe` (Portatif sürüm)
+`npm run dist` çıktıları `release/` klasörüne yazılır.
 
 ---
 
