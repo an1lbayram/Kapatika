@@ -17,6 +17,7 @@ import {
 } from '@mui/material'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ApiResult, ShutdownPlan, ShutdownState } from '../electron/shared'
+import { CreditLink } from './components/CreditLink'
 import { DurationWheel } from './components/DurationWheel'
 import { IconCancel, IconClock, IconPower, IconRefresh } from './components/Icons'
 import {
@@ -275,25 +276,9 @@ export default function App() {
               <Typography variant="h6" component="h1" sx={{ fontWeight: 700, letterSpacing: -0.5, lineHeight: 1.1 }}>
                 Kapatika
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.75)', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                v1.0 • Geliştirici:
-                <Button
-                  variant="text"
-                  size="small"
-                  onClick={() => window.open('https://an1lbayram-github-io.vercel.app/', '_blank', 'noopener,noreferrer')}
-                  sx={{
-                    p: 0,
-                    minWidth: 0,
-                    textTransform: 'none',
-                    fontSize: 'inherit',
-                    color: '#38bdf8',
-                    fontWeight: 600,
-                    '&:hover': { background: 'transparent', textDecoration: 'underline' },
-                  }}
-                >
-                  an1lbayram
-                </Button>
-              </Typography>
+              <Box sx={{ mt: 0.5 }}>
+                <CreditLink placement="header" />
+              </Box>
             </Box>
           </Stack>
 
@@ -591,6 +576,9 @@ export default function App() {
           </Card>
         </Stack>
       </Container>
+      <Box component="footer" sx={{ display: 'flex', justifyContent: 'center', pb: 4, pt: 1 }}>
+        <CreditLink placement="footer" live />
+      </Box>
       <Analytics />
     </Box>
   )

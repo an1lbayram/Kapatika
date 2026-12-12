@@ -68,7 +68,7 @@ test.describe('Security: external navigation', () => {
 
     const [popup] = await Promise.all([
       context.waitForEvent('page'),
-      page.getByRole('button', { name: 'an1lbayram' }).click(),
+      page.getByTestId('credit-link-header').click(),
     ])
     await popup.waitForLoadState('domcontentloaded').catch(() => {
       // Offline test environments may fail to actually load the external
