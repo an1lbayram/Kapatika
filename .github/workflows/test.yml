@@ -70,17 +70,18 @@ jobs:
           node-version: "24"
           cache: "npm"
       - run: npm ci
+      # Blocking step: an accessibility or SEO score below the 'error'
+      # thresholds in lighthouserc.cjs fails this job. Performance and best
+      # practices are set to 'warn' there, so a low score there on a noisy
+      # shared runner only prints a warning.
       - run: npm run lighthouse
-        # Performance scoring is inherently noisy on shared CI runners; the
-        # accessibility/SEO thresholds in lighthouserc.cjs are the real gate
-        # and are set to 'error' there, but a flaky runner shouldn't block
-        # merges on this best-effort signal alone.
-        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lighthouse-report
           path: .lighthouseci/
+          # .lighthouseci is a dot folder; without this the upload finds no files.
+          include-hidden-files: true
           retention-days: 14
 
   dependency-audit:
