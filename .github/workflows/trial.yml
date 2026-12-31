@@ -1,0 +1,89 @@
+name: trial-packaging
+on:
+  push:
+    branches: [trial/package-without-prefetch]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [admin, standard-user, main-with-prefetch]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.variant == 'main-with-prefetch' && 'main' || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm ci
+      - name: Package as the runner's admin user
+        if: matrix.variant != 'standard-user'
+        run: |
+          "cache exists before: $(Test-Path "$env:LOCALAPPDATA\electron-builder")"
+          npm run dist -- --publish never
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Depth 2 | ForEach-Object FullName
+      - name: Package as a standard user without symlink rights
+        if: matrix.variant == 'standard-user'
+        run: |
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 0
+          $pw = "Aa1!" + [guid]::NewGuid().ToString("N").Substring(0,16)
+          $sec = ConvertTo-SecureString $pw -AsPlainText -Force
+          New-LocalUser trial -Password $sec | Out-Null
+          Add-LocalGroupMember -SID S-1-5-32-545 -Member trial -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory C:\trial | Out-Null
+          robocopy . C:\trial\app /E /NFL /NDL /NJH /NP | Out-Null
+          Invoke-WebRequest https://github.com/electron-userland/electron-builder-binaries/releases/download/winCodeSign-2.6.0/winCodeSign-2.6.0.7z -OutFile C:\trial\w.7z
+          icacls C:\trial /grant "trial:(OI)(CI)F" /T /Q | Out-Null
+          $node = Split-Path (Get-Command node).Source
+          @"
+          @echo off
+          set USERPROFILE=C:\Users\trial
+          set LOCALAPPDATA=C:\Users\trial\AppData\Local
+          set APPDATA=C:\Users\trial\AppData\Roaming
+          set USERNAME=trial
+          set HOMEDRIVE=C:
+          set HOMEPATH=\Users\trial
+          mkdir C:\trial\tmp
+          set TEMP=C:\trial\tmp
+          set TMP=C:\trial\tmp
+          set npm_config_cache=C:\trial\npm
+          set PATH=$node;C:\Windows\System32;C:\Windows;C:\Windows\System32\WindowsPowerShell\v1.0
+          cd /d C:\trial\app
+          whoami
+          whoami /groups | findstr /i "S-1-5-32-544"
+          whoami /priv
+          echo == symlink control
+          mklink C:\trial\link C:\trial\app\package.json
+          echo == old 7z extraction control
+          "C:\Program Files\7-Zip\7z.exe" x -y -snld -oC:\trial\w C:\trial\w.7z
+          echo 7z exit %errorlevel%
+          if exist "%LOCALAPPDATA%\electron-builder" (echo CACHE EXISTS BEFORE) else (echo cache clean)
+          call npm.cmd run dist -- --publish never
+          echo DIST EXIT %errorlevel%
+          dir /b /ad "%LOCALAPPDATA%\electron-builder\Cache"
+          "@ | Set-Content -Encoding ascii C:\trial\run.cmd
+          $cred = [pscredential]::new("$env:COMPUTERNAME\trial", $sec)
+          $p = Start-Process cmd.exe -ArgumentList '/c C:\trial\run.cmd > C:\trial\log.txt 2>&1' -Credential $cred -LoadUserProfile -WorkingDirectory C:\trial -PassThru -Wait
+          Get-Content C:\trial\log.txt
+          if (-not (Select-String -Quiet 'DIST EXIT 0' C:\trial\log.txt)) { exit 1 }
+          Remove-Item release -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item C:\trial\app\release . -Recurse
+      - name: Inspect the built files
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          function IconHash($f) {
+            $b = [Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $f)).ToBitmap(); $m = [IO.MemoryStream]::new()
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Png); [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($m.ToArray())).Substring(0,16)
+          }
+          $files = @(Get-ChildItem release\*.exe) + @(Get-Item release\win-unpacked\Kapatika.exe)
+          if ($files.Count -ne 3) { "expected 3 exe files"; exit 1 }
+          foreach ($f in $files) {
+            $v = $f.VersionInfo
+            "FILE $($f.Name) | $($f.Length) bytes | product=$($v.ProductName) | desc=$($v.FileDescription) | company=$($v.CompanyName) | file=$($v.FileVersion) | productver=$($v.ProductVersion) | original=$($v.OriginalFilename) | internal=$($v.InternalName) | copyright=$($v.LegalCopyright) | icon=$(IconHash $f.FullName)"
+          }
+          "BASE electron.exe icon=$(IconHash node_modules\electron\dist\electron.exe)"
